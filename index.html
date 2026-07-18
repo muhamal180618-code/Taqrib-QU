@@ -1,0 +1,1518 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aplikasi Kitab Taqrib Qu</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      html,
+      body {
+        height: 100%;
+        background: #f0f2f5;
+        overflow: hidden;
+      }
+
+      .app-container {
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background: white;
+        max-width: 100%;
+        margin: 0;
+        border-radius: 0;
+      }
+
+      /* ===== HEADER ===== */
+      .app-header {
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        padding: 12px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        flex-shrink: 0;
+        min-height: 60px;
+      }
+
+      .app-header h1 {
+        color: white;
+        font-size: clamp(18px, 2.5vw, 26px);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .app-header h1 i {
+        color: #facc15;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .btn-header {
+        padding: 6px 16px;
+        border: none;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+      }
+
+      .btn-header:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: scale(1.05);
+      }
+
+      .btn-header.edit-mode {
+        background: #facc15;
+        color: #0f172a;
+      }
+
+      .btn-header.edit-mode:hover {
+        background: #fbbf24;
+      }
+
+      .btn-header.save-indicator {
+        background: #22c55e;
+        color: white;
+      }
+
+      .btn-header.save-indicator:hover {
+        background: #16a34a;
+      }
+
+      .nav-breadcrumb {
+        color: #94a3b8;
+        font-size: clamp(12px, 1.2vw, 14px);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .nav-breadcrumb span {
+        color: white;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .nav-breadcrumb span:hover {
+        color: #facc15;
+      }
+
+      .nav-breadcrumb i {
+        font-size: 10px;
+        color: #64748b;
+      }
+
+      /* ===== KONTEN UTAMA - FULL FLEX ===== */
+      .content-area {
+        flex: 1;
+        padding: 20px 24px;
+        overflow-y: auto;
+        animation: fadeIn 0.3s ease;
+        background: #f8fafc;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ===== DASHBOARD ===== */
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin-top: 16px;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .dashboard-card {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 32px 24px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+        position: relative;
+      }
+
+      .dashboard-card:hover {
+        transform: translateY(-6px);
+        border-color: #3b82f6;
+        box-shadow: 0 12px 28px rgba(59, 130, 246, 0.15);
+      }
+
+      .dashboard-card .icon {
+        font-size: 52px;
+        color: #3b82f6;
+        margin-bottom: 12px;
+      }
+
+      .dashboard-card .title {
+        font-size: 24px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .dashboard-card .subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin-top: 6px;
+      }
+
+      .dashboard-card .badge {
+        display: inline-block;
+        background: #eef2ff;
+        color: #4338ca;
+        padding: 4px 16px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+
+      .dashboard-card .delete-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #fee2e2;
+        color: #dc2626;
+        border: none;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: none;
+        transition: 0.2s;
+        font-size: 14px;
+      }
+
+      .dashboard-card .delete-btn:hover {
+        background: #fecaca;
+        transform: scale(1.1);
+      }
+
+      .edit-mode .dashboard-card .delete-btn {
+        display: block;
+      }
+
+      .dashboard-card:nth-child(2) .icon {
+        color: #22c55e;
+      }
+      .dashboard-card:nth-child(2):hover {
+        border-color: #22c55e;
+        box-shadow: 0 12px 28px rgba(34, 197, 94, 0.15);
+      }
+
+      /* ===== FASLUN GRID ===== */
+      .faslun-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .faslun-card {
+        background: white;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px 16px;
+        cursor: pointer;
+        transition: all 0.25s;
+        text-align: center;
+        position: relative;
+      }
+
+      .faslun-card:hover {
+        background: #f1f5f9;
+        border-color: #3b82f6;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.06);
+      }
+
+      .faslun-card .faslun-number {
+        font-size: 28px;
+        font-weight: 800;
+        color: #3b82f6;
+      }
+
+      .faslun-card .faslun-title {
+        font-weight: 600;
+        color: #0f172a;
+        margin-top: 4px;
+        font-size: 16px;
+      }
+
+      .faslun-card .delete-faslun {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        background: #fee2e2;
+        color: #dc2626;
+        border: none;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: none;
+        font-size: 12px;
+        transition: 0.2s;
+      }
+
+      .faslun-card .delete-faslun:hover {
+        background: #fecaca;
+        transform: scale(1.1);
+      }
+
+      .edit-mode .faslun-card .delete-faslun {
+        display: block;
+      }
+
+      /* ===== KONTEN FASLUN - SCROLL ===== */
+      .content-wrapper {
+        max-width: 1100px;
+        margin: 0 auto;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .content-header-section {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-shrink: 0;
+      }
+
+      .content-header-section h2 {
+        font-size: clamp(22px, 3vw, 32px);
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .content-header-section h2 i {
+        color: #f59e0b;
+      }
+
+      .content-header-section .bab-tag {
+        font-size: 14px;
+        font-weight: 400;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 4px 16px;
+        border-radius: 30px;
+      }
+
+      /* Tombol navigasi kembali - KECIL */
+      .nav-back-mini {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 14px;
+        background: #f1f5f9;
+        border: none;
+        border-radius: 30px;
+        font-weight: 500;
+        font-size: 12px;
+        color: #475569;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-bottom: 8px;
+        flex-shrink: 0;
+      }
+
+      .nav-back-mini:hover {
+        background: #e2e8f0;
+      }
+
+      .nav-back-mini i {
+        font-size: 11px;
+      }
+
+      /* ===== KONTEN UTAMA - ARABIC ===== */
+      .page-content-scroll {
+        flex: 1;
+        background: white;
+        border-radius: 16px;
+        padding: clamp(28px, 5vw, 56px);
+        border: 1px solid #e2e8f0;
+        overflow-y: auto;
+        line-height: 1.5;
+        font-size: clamp(75px, 2.2vw, 30px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        min-height: 300px;
+        text-align: right;
+        direction: rtl;
+        font-family:
+          "Arabic Typesetting", "Times New Roman", "Traditional Arabic", Arial,
+          sans-serif;
+        letter-spacing: 0.5px;
+      }
+
+      .page-content-scroll p {
+        margin-bottom: 18px;
+        color: #1e293b;
+      }
+
+      .page-content-scroll ul,
+      .page-content-scroll ol {
+        padding-right: 28px;
+        padding-left: 0;
+        margin-bottom: 18px;
+        list-style-position: inside;
+      }
+
+      .page-content-scroll li {
+        margin-bottom: 10px;
+      }
+
+      .page-content-scroll strong {
+        color: #0f172a;
+        font-weight: 700;
+      }
+
+      .page-content-scroll::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .page-content-scroll::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+      }
+
+      .page-content-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+      }
+
+      .page-content-scroll::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /* ===== EDIT INLINE - ARABIC ===== */
+      .edit-content-area {
+        width: 100%;
+        min-height: 300px;
+        padding: 20px 24px;
+        border: 2px solid #3b82f6;
+        border-radius: 12px;
+        font-size: clamp(22px, 2.2vw, 30px);
+        line-height: 2.2;
+        font-family:
+          "Arabic Typesetting", "Times New Roman", "Traditional Arabic", Arial,
+          sans-serif;
+        resize: vertical;
+        background: #fefefe;
+        text-align: right;
+        direction: rtl;
+        letter-spacing: 0.5px;
+      }
+
+      .edit-content-area:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      }
+
+      .edit-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+        flex-shrink: 0;
+        justify-content: flex-start;
+      }
+
+      .edit-actions button {
+        padding: 8px 20px;
+        border: none;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .edit-actions .btn-save-edit {
+        background: #3b82f6;
+        color: white;
+      }
+
+      .edit-actions .btn-save-edit:hover {
+        background: #2563eb;
+      }
+
+      .edit-actions .btn-cancel-edit {
+        background: #f1f5f9;
+        color: #1e293b;
+      }
+
+      .edit-actions .btn-cancel-edit:hover {
+        background: #e2e8f0;
+      }
+
+      /* ===== TOMBOL TAMBAH ===== */
+      .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 30px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 16px;
+      }
+
+      .btn-add:hover {
+        background: #2563eb;
+        transform: scale(1.02);
+      }
+
+      .btn-add i {
+        font-size: 16px;
+      }
+
+      /* ===== MODAL ===== */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal-overlay.active {
+        display: flex;
+      }
+
+      .modal-box {
+        background: white;
+        border-radius: 20px;
+        padding: 32px;
+        max-width: 500px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalIn 0.3s ease;
+      }
+
+      @keyframes modalIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9) translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      .modal-box h3 {
+        font-size: 22px;
+        color: #0f172a;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .modal-box label {
+        display: block;
+        font-weight: 600;
+        color: #1e293b;
+        margin-top: 14px;
+        margin-bottom: 4px;
+        font-size: 14px;
+      }
+
+      .modal-box input,
+      .modal-box textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        transition: 0.2s;
+      }
+
+      .modal-box input:focus,
+      .modal-box textarea:focus {
+        outline: none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+
+      .modal-box textarea {
+        min-height: 100px;
+        resize: vertical;
+        font-family:
+          "Arabic Typesetting", "Times New Roman", "Traditional Arabic", Arial,
+          sans-serif;
+        font-size: 20px;
+        text-align: right;
+        direction: rtl;
+        line-height: 1.8;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        justify-content: flex-end;
+      }
+
+      .modal-actions button {
+        padding: 10px 24px;
+        border: none;
+        border-radius: 30px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .modal-actions .btn-cancel {
+        background: #f1f5f9;
+        color: #1e293b;
+      }
+
+      .modal-actions .btn-cancel:hover {
+        background: #e2e8f0;
+      }
+
+      .modal-actions .btn-save {
+        background: #3b82f6;
+        color: white;
+      }
+
+      .modal-actions .btn-save:hover {
+        background: #2563eb;
+      }
+
+      /* ===== AUTO-SAVE INDICATOR ===== */
+      .save-status {
+        font-size: 12px;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .save-status .saved {
+        color: #22c55e;
+      }
+
+      .save-status .saving {
+        color: #f59e0b;
+        animation: pulse 1s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      /* ===== RESPONSIF ===== */
+      @media (max-width: 768px) {
+        .content-area {
+          padding: 16px;
+        }
+        .dashboard-grid {
+          grid-template-columns: 1fr;
+        }
+        .faslun-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .page-content-scroll {
+          padding: 20px;
+          font-size: clamp(18px, 2.5vw, 24px);
+        }
+        .edit-content-area {
+          font-size: clamp(18px, 2.5vw, 24px);
+        }
+        .app-header {
+          padding: 10px 16px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .faslun-grid {
+          grid-template-columns: 1fr;
+        }
+        .modal-box {
+          padding: 20px;
+        }
+        .header-actions .btn-header {
+          font-size: 11px;
+          padding: 4px 10px;
+        }
+        .app-header h1 {
+          font-size: 16px;
+        }
+        .content-header-section h2 {
+          font-size: 20px;
+        }
+        .page-content-scroll {
+          font-size: clamp(16px, 3vw, 20px);
+          padding: 16px;
+        }
+        .edit-content-area {
+          font-size: clamp(16px, 3vw, 20px);
+        }
+      }
+
+      /* Scrollbar utama */
+      .content-area::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .content-area::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+
+      .content-area::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+      }
+
+      .content-area::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- HEADER -->
+      <div class="app-header">
+        <h1><i class="fas fa-book-open"></i>Taqrib Qu</h1>
+        <div
+          style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"
+        >
+          <div class="nav-breadcrumb" id="breadcrumb">
+            <span onclick="goToDashboard()"
+              ><i class="fas fa-home"></i> Dashboard</span
+            >
+            <i class="fas fa-chevron-right"></i>
+            <span id="breadcrumbBab" style="display: none"></span>
+            <i
+              class="fas fa-chevron-right"
+              id="breadcrumbArrow2"
+              style="display: none"
+            ></i>
+            <span id="breadcrumbFaslun" style="display: none"></span>
+          </div>
+          <span class="save-status" id="saveStatus">
+            <i class="fas fa-check-circle saved"></i>
+            <span id="saveText">Tersimpan</span>
+          </span>
+          <button
+            class="btn-header"
+            id="editToggleBtn"
+            onclick="toggleEditMode()"
+          >
+            <i class="fas fa-edit"></i> Edit
+          </button>
+        </div>
+      </div>
+
+      <!-- KONTEN AREA -->
+      <div class="content-area" id="contentArea">
+        <!-- diisi oleh JavaScript -->
+      </div>
+    </div>
+
+    <!-- MODAL TAMBAH -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal-box">
+        <h3 id="modalTitle"><i class="fas fa-plus-circle"></i> Tambah Baru</h3>
+        <form id="modalForm" onsubmit="saveModalData(event)">
+          <input type="hidden" id="modalMode" value="add" />
+          <input type="hidden" id="modalTarget" value="" />
+          <input type="hidden" id="modalParent" value="" />
+
+          <label for="modalNama">Nama</label>
+          <input
+            type="text"
+            id="modalNama"
+            required
+            placeholder="Masukkan nama..."
+          />
+
+          <label for="modalIsi">Isi Pembahasan</label>
+          <textarea
+            id="modalIsi"
+            rows="8"
+            placeholder="Tulis isi pembahasan di sini..."
+          ></textarea>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="closeModal()">
+              Batal
+            </button>
+            <button type="submit" class="btn-save">
+              <i class="fas fa-save"></i> Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // ================================================================
+      //  DATA KITAB DEFAULT
+      // ================================================================
+      const DEFAULT_DATA = {
+        bab: {
+          thaharah: {
+            id: "thaharah",
+            nama: "Bab Thaharah",
+            icon: "fa-hand-sparkles",
+            deskripsi: "Pembahasan tentang bersuci dan najis",
+            faslun: [
+              {
+                id: "thaharah-f1",
+                nama: "فصل ١: تعريف الطهارة",
+                isi: `الطهارة لغةً: النظافة والطهارة. وشرعًا: رفع الحدث وإزالة النجس.
+
+وتنقسم الطهارة إلى قسمين: طهارة من الحدث وطهارة من النجس.
+
+الحدث هو حالة عدم الطهارة التي تمنع صحة العبادة. والنجس هو الشيء القذر الذي يجب تطهيره.
+
+المياه الطاهرة المطهرة سبعة: ماء المطر، وماء البحر، وماء النهر، وماء البئر، وماء العين، وماء الثلج، وماء البرد.
+
+وتنقسم المياه إلى أربعة أقسام:
+١- الماء المطلق (طاهر مطهر)
+٢- الماء المستعمل (طاهر غير مطهر)
+٣- الماء المخالط بالطاهر
+٤- الماء النجس
+
+الطهارة من الحدث الأصغر تكون بالوضوء. فروض الوضوء ستة: النية، وغسل الوجه، وغسل اليدين إلى المرفقين، ومسح بعض الرأس، وغسل الرجلين إلى الكعبين، والترتيب.
+
+سنن الوضوء: التسمية، وغسل الكفين، والمضمضة، والاستنشاق، ومسح جميع الرأس، وتقديم اليمين.`,
+              },
+              {
+                id: "thaharah-f2",
+                nama: "فصل ٢: الحدث الأكبر",
+                isi: `الحدث الأكبر يزول بالغسل من الجنابة. أسباب الجنابة: خروج المني، والجماع، والحيض، والنفاس.
+
+فروض الغسل: النية وتعظيم عموم البدن بالماء.
+
+كيفية الغسل الكامل:
+١- النية لرفع الحدث الأكبر
+٢- غسل الكفين ثلاث مرات
+٣- غسل الفرج
+٤- الوضوء كوضوء الصلاة
+٥- صب الماء على الرأس ثلاث مرات
+٦- تعميم الماء على جميع البدن
+
+محرمات الجنب:
+١- قراءة القرآن (إلا في القلب)
+٢- الصلاة
+٣- الطواف
+٤- المكث في المسجد
+٥- مس المصحف
+
+الحيض هو الدم الذي يخرج من رحم المرأة في وقت مخصوص. والنفاس هو الدم الذي يخرج بعد الولادة.
+
+أحكام الحيض: لا تصلي الحائض، ولا تصوم (تقضي)، ولا يجامعها زوجها.`,
+              },
+              {
+                id: "thaharah-f3",
+                nama: "فصل ٣: النجاسات",
+                isi: `النجاسة ثلاثة أقسام:
+
+١- نجاسة مخففة: وهي بول الصبي الذي لم يطع غير اللبن.
+
+٢- نجاسة متوسطة: وهي النجاسة المعتادة كالغائط والدم والقيح.
+
+٣- نجاسة مغلظة: وهي نجاسة الكلب والخنزير.
+
+كيفية تطهير النجاسة:
+- النجاسة المخففة: يكفي رش الماء عليها.
+- النجاسة المتوسطة: تغسل حتى يزول أثرها من لون وطعم ورائحة.
+- النجاسة المغلظة: تغسل سبع مرات إحداها بالتراب.
+
+إذا تعذر إزالة النجاسة تمامًا، يعفى عن الباقي إذا كان قليلاً.`,
+              },
+            ],
+          },
+          sholat: {
+            id: "sholat",
+            nama: "Bab Sholat",
+            icon: "fa-praying-hands",
+            deskripsi: "Pembahasan tentang tata cara shalat",
+            faslun: [
+              {
+                id: "sholat-f1",
+                nama: "فصل ١: تعريف الصلاة",
+                isi: `الصلاة لغة: الدعاء. وشرعًا: عبادة مؤلفة من أقوال وأفعال، مفتتحة بالتكبير، مختتمة بالتسليم.
+
+وهي الركن الثاني من أركان الإسلام بعد الشهادة.
+
+شروط صحة الصلاة ثمانية:
+١- الطهارة من الحدث الأكبر والأصغر
+٢- طهارة البدن والثوب والمكان من النجاسة
+٣- ستر العورة
+٤- دخول الوقت
+٥- استقبال القبلة
+٦- النية
+٧- ترك الكلام خارج الصلاة
+٨- ترك الحركات الكثيرة التي تبطل الصلاة
+
+أركان الصلاة ثلاثة عشر:
+١- النية
+٢- تكبيرة الإحرام
+٣- القيام للقادر
+٤- قراءة الفاتحة
+٥- الركوع
+٦- الاعتدال
+٧- السجود
+٨- الجلوس بين السجدتين
+٩- الطمأنينة
+١٠- التشهد الأخير
+١١- الصلاة على النبي
+١٢- السلام
+١٣- الترتيب`,
+              },
+              {
+                id: "sholat-f2",
+                nama: "فصل ٢: الأوقات والحركات",
+                isi: `الصلوات المفروضة خمس:
+١- الفجر: من طلوع الفجر إلى طلوع الشمس
+٢- الظهر: بعد زوال الشمس إلى أن يصير ظل كل شيء مثله
+٣- العصر: من أن يصير ظل كل شيء مثله إلى غروب الشمس
+٤- المغرب: من غروب الشمس إلى مغيب الشفق الأحمر
+٥- العشاء: من مغيب الشفق الأحمر إلى طلوع الفجر
+
+الأذان مشروع في أوقات الصلاة المفروضة. ألفاظ الأذان: الله أكبر (٤ مرات)، أشهد أن لا إله إلا الله (مرتين)، أشهد أن محمدًا رسول الله (مرتين)، حي على الصلاة (مرتين)، حي على الفلاح (مرتين)، الله أكبر (مرتين)، لا إله إلا الله (مرة واحدة).
+
+حركات الصلاة:
+١- القيام: استقبال القبلة
+٢- الركوع: الانحناء مع تسوية الظهر
+٣- الاعتدال: القيام بعد الركوع
+٤- السجود: وضع الجبهة والأنف واليدين والركبتين وأطراف القدمين على الأرض
+٥- الجلوس بين السجدتين
+٦- التشهد: الجلوس لقراءة التحيات
+
+القراءة الواجبة في الصلاة:
+- الفاتحة (في كل ركعة)
+- التشهد الأخير
+- الصلاة على النبي
+- السلام`,
+              },
+              {
+                id: "sholat-f3",
+                nama: "فصل ٣: الجماعة والقصر",
+                isi: `صلاة الجماعة أفضل من صلاة المنفرد بسبع وعشرين درجة.
+
+شروط صحة المأموم:
+١- ألا يختلف نيته عن نية الإمام
+٢- متابعة الإمام في حركاته
+٣- ألا يسبق الإمام في حركاته
+
+حكم المأموم المسبوق: يقضي ما فاته بعد سلام الإمام.
+
+القصر: هو اختصار الصلاة الرباعية إلى ركعتين للمسافر، بشرط أن تكون المسافة ثمانين كيلومترًا فأكثر.
+
+الجمع: هو ضم صلاتين في وقت واحد. جمع التقديم (في الوقت الأول) وجمع التأخير (في الوقت الثاني).
+
+الصلوات التي يجمع بينها: الظهر مع العصر، والمغرب مع العشاء.
+
+للمسافر أن يختار بين القصر والجمع والإتمام.`,
+              },
+            ],
+          },
+        },
+      };
+
+      // ================================================================
+      //  PENYIMPANAN DATA
+      // ================================================================
+      const STORAGE_KEY = "kitab_data_fathul_qarib";
+
+      // Fungsi untuk memuat data dari localStorage
+      function loadData() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+            // Pastikan data memiliki struktur yang benar
+            if (parsed && parsed.bab) {
+              return parsed;
+            }
+          } catch (e) {
+            console.error("Gagal memuat data:", e);
+          }
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_DATA)); // Return deep copy default
+      }
+
+      // Fungsi untuk menyimpan data ke localStorage
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(dataKitab));
+          showSaveStatus(true);
+          return true;
+        } catch (e) {
+          console.error("Gagal menyimpan data:", e);
+          showSaveStatus(false);
+          return false;
+        }
+      }
+
+      // Fungsi untuk menampilkan status penyimpanan
+      function showSaveStatus(success) {
+        const statusEl = document.getElementById("saveStatus");
+        const textEl = document.getElementById("saveText");
+        if (success) {
+          statusEl.innerHTML =
+            '<i class="fas fa-check-circle saved"></i> <span id="saveText">Tersimpan</span>';
+          textEl.textContent = "Tersimpan";
+        } else {
+          statusEl.innerHTML =
+            '<i class="fas fa-exclamation-circle" style="color:#dc2626;"></i> <span id="saveText" style="color:#dc2626;">Gagal menyimpan</span>';
+        }
+        // Reset status setelah 2 detik
+        setTimeout(() => {
+          if (
+            statusEl.querySelector(".saved") ||
+            statusEl.querySelector(".fa-exclamation-circle")
+          ) {
+            statusEl.innerHTML =
+              '<i class="fas fa-check-circle saved"></i> <span id="saveText">Tersimpan</span>';
+          }
+        }, 3000);
+      }
+
+      // ================================================================
+      //  STATE & DATA
+      // ================================================================
+      let dataKitab = loadData();
+
+      let state = {
+        view: "dashboard",
+        babId: null,
+        faslunId: null,
+        editMode: false,
+        isEditing: false,
+      };
+
+      // ================================================================
+      //  FUNGSI NAVIGASI
+      // ================================================================
+      function goToDashboard() {
+        state.view = "dashboard";
+        state.babId = null;
+        state.faslunId = null;
+        state.isEditing = false;
+        renderDashboard();
+        updateBreadcrumb();
+      }
+
+      function goToFaslun(babId) {
+        state.view = "faslun";
+        state.babId = babId;
+        state.faslunId = null;
+        state.isEditing = false;
+        renderFaslun(babId);
+        updateBreadcrumb();
+      }
+
+      function goToContent(faslunId) {
+        state.view = "content";
+        state.faslunId = faslunId;
+        state.isEditing = false;
+        renderContent(faslunId);
+        updateBreadcrumb();
+      }
+
+      // ================================================================
+      //  EDIT MODE
+      // ================================================================
+      function toggleEditMode() {
+        state.editMode = !state.editMode;
+        const btn = document.getElementById("editToggleBtn");
+        if (state.editMode) {
+          btn.classList.add("edit-mode");
+          btn.innerHTML = '<i class="fas fa-check"></i> Selesai';
+          document.querySelector(".app-container").classList.add("edit-mode");
+        } else {
+          btn.classList.remove("edit-mode");
+          btn.innerHTML = '<i class="fas fa-edit"></i> Edit';
+          document
+            .querySelector(".app-container")
+            .classList.remove("edit-mode");
+          state.isEditing = false;
+        }
+        refreshCurrentView();
+      }
+
+      function refreshCurrentView() {
+        if (state.view === "dashboard") renderDashboard();
+        else if (state.view === "faslun") renderFaslun(state.babId);
+        else if (state.view === "content") renderContent(state.faslunId);
+      }
+
+      // ================================================================
+      //  RENDER DASHBOARD
+      // ================================================================
+      function renderDashboard() {
+        const area = document.getElementById("contentArea");
+        const babEntries = Object.entries(dataKitab.bab);
+
+        let cardsHtml = babEntries
+          .map(
+            ([key, bab]) => `
+        <div class="dashboard-card" onclick="goToFaslun('${key}')">
+            <button class="delete-btn" onclick="event.stopPropagation(); deleteBab('${key}')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="icon"><i class="fas ${bab.icon}"></i></div>
+            <div class="title">${bab.nama}</div>
+            <div class="subtitle">${bab.deskripsi}</div>
+            <span class="badge"><i class="fas fa-list"></i> ${bab.faslun.length} Faslun</span>
+        </div>
+    `,
+          )
+          .join("");
+
+        area.innerHTML = `
+        <div style="max-width:1200px; margin:0 auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:8px;">
+                <div>
+                    <h2 style="font-size:clamp(20px,2.5vw,28px); color:#0f172a;">
+                        <i class="fas fa-th-large" style="color:#3b82f6;"></i> 
+                        Daftar Bab
+                    </h2>
+                    <p style="color:#64748b; font-size:14px;">Pilih bab untuk melihat daftar faslun</p>
+                </div>
+                ${state.editMode ? `<button class="btn-add" onclick="openAddBab()"><i class="fas fa-plus"></i> Tambah Bab</button>` : ""}
+            </div>
+            <div class="dashboard-grid">
+                ${cardsHtml}
+            </div>
+        </div>
+    `;
+      }
+
+      // ================================================================
+      //  RENDER FASLUN
+      // ================================================================
+      function renderFaslun(babId) {
+        const area = document.getElementById("contentArea");
+        const bab = dataKitab.bab[babId];
+        if (!bab) {
+          goToDashboard();
+          return;
+        }
+
+        let faslunHtml = bab.faslun
+          .map(
+            (f, idx) => `
+        <div class="faslun-card" onclick="goToContent('${f.id}')">
+            <button class="delete-faslun" onclick="event.stopPropagation(); deleteFaslun('${babId}','${f.id}')">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="faslun-number">${idx + 1}</div>
+            <div class="faslun-title">${f.nama}</div>
+        </div>
+    `,
+          )
+          .join("");
+
+        area.innerHTML = `
+        <div style="max-width:1200px; margin:0 auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:8px;">
+                <div>
+                    <button class="nav-back-mini" onclick="goToDashboard()">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                    <h2 style="font-size:clamp(20px,2.5vw,28px); color:#0f172a;">
+                        <i class="fas ${bab.icon}" style="color:#3b82f6;"></i> 
+                        ${bab.nama}
+                    </h2>
+                    <p style="color:#64748b; font-size:14px;">Pilih faslun untuk membaca isinya</p>
+                </div>
+                ${state.editMode ? `<button class="btn-add" onclick="openAddFaslun('${babId}')"><i class="fas fa-plus"></i> Tambah Faslun</button>` : ""}
+            </div>
+            <div class="faslun-grid">
+                ${faslunHtml || '<p style="grid-column:1/-1; text-align:center; color:#94a3b8; padding:40px;">Belum ada faslun</p>'}
+            </div>
+        </div>
+    `;
+      }
+
+      // ================================================================
+      //  RENDER KONTEN - SCROLL ARABIC
+      // ================================================================
+      function renderContent(faslunId) {
+        const area = document.getElementById("contentArea");
+
+        let foundFaslun = null;
+        let foundBabId = null;
+        let foundBab = null;
+
+        for (const [babKey, bab] of Object.entries(dataKitab.bab)) {
+          const f = bab.faslun.find((item) => item.id === faslunId);
+          if (f) {
+            foundFaslun = f;
+            foundBabId = babKey;
+            foundBab = bab;
+            break;
+          }
+        }
+
+        if (!foundFaslun) {
+          goToDashboard();
+          return;
+        }
+
+        // Jika sedang dalam mode edit isi
+        if (state.isEditing) {
+          area.innerHTML = `
+            <div class="content-wrapper">
+                <button class="nav-back-mini" onclick="goToFaslun('${foundBabId}')">
+                    <i class="fas fa-arrow-left"></i> Kembali ke Faslun
+                </button>
+
+                <div class="content-header-section">
+                    <h2>
+                        <i class="fas fa-book"></i> 
+                        ${foundFaslun.nama}
+                        <span class="bab-tag">${foundBab.nama}</span>
+                    </h2>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-add" style="padding:6px 14px; font-size:12px; background:#f59e0b;" onclick="openEditNama('${foundBabId}','${faslunId}')">
+                            <i class="fas fa-edit"></i> Edit Nama
+                        </button>
+                    </div>
+                </div>
+
+                <textarea class="edit-content-area" id="editContentArea">${foundFaslun.isi}</textarea>
+                
+                <div class="edit-actions">
+                    <button class="btn-save-edit" onclick="saveEditContent('${faslunId}')">
+                        <i class="fas fa-save"></i> Simpan Perubahan
+                    </button>
+                    <button class="btn-cancel-edit" onclick="cancelEditContent('${faslunId}')">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        `;
+          return;
+        }
+
+        // Mode normal - tampilkan konten dengan scroll (RTL & Arabic)
+        area.innerHTML = `
+        <div class="content-wrapper">
+            <button class="nav-back-mini" onclick="goToFaslun('${foundBabId}')">
+                <i class="fas fa-arrow-left"></i> Kembali ke Faslun
+            </button>
+
+            <div class="content-header-section">
+                <h2>
+                    <i class="fas fa-book"></i> 
+                    ${foundFaslun.nama}
+                    <span class="bab-tag">${foundBab.nama}</span>
+                </h2>
+                ${
+                  state.editMode
+                    ? `
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn-add" style="padding:6px 14px; font-size:12px; background:#22c55e;" onclick="startEditContent('${faslunId}')">
+                            <i class="fas fa-edit"></i> Edit Isi
+                        </button>
+                        <button class="btn-add" style="padding:6px 14px; font-size:12px; background:#f59e0b;" onclick="openEditNama('${foundBabId}','${faslunId}')">
+                            <i class="fas fa-edit"></i> Edit Nama
+                        </button>
+                    </div>
+                `
+                    : ""
+                }
+            </div>
+
+            <div class="page-content-scroll">
+                ${foundFaslun.isi.replace(/\n/g, "<br>")}
+            </div>
+        </div>
+    `;
+      }
+
+      // ================================================================
+      //  EDIT KONTEN
+      // ================================================================
+      function startEditContent(faslunId) {
+        state.isEditing = true;
+        renderContent(faslunId);
+      }
+
+      function cancelEditContent(faslunId) {
+        state.isEditing = false;
+        renderContent(faslunId);
+      }
+
+      function saveEditContent(faslunId) {
+        const content = document.getElementById("editContentArea").value;
+        // Cari faslun
+        for (const bab of Object.values(dataKitab.bab)) {
+          const f = bab.faslun.find((item) => item.id === faslunId);
+          if (f) {
+            f.isi = content;
+            saveData(); // Simpan ke localStorage
+            break;
+          }
+        }
+        state.isEditing = false;
+        renderContent(faslunId);
+      }
+
+      function openEditNama(babId, faslunId) {
+        const bab = dataKitab.bab[babId];
+        const faslun = bab?.faslun.find((f) => f.id === faslunId);
+        if (!faslun) return;
+        const newName = prompt("Edit nama faslun:", faslun.nama);
+        if (newName && newName.trim()) {
+          faslun.nama = newName.trim();
+          saveData(); // Simpan ke localStorage
+          if (state.isEditing) {
+            renderContent(faslunId);
+          } else {
+            renderContent(faslunId);
+          }
+        }
+      }
+
+      // ================================================================
+      //  BREADCRUMB
+      // ================================================================
+      function updateBreadcrumb() {
+        const babSpan = document.getElementById("breadcrumbBab");
+        const arrow2 = document.getElementById("breadcrumbArrow2");
+        const faslunSpan = document.getElementById("breadcrumbFaslun");
+
+        babSpan.style.display = "none";
+        arrow2.style.display = "none";
+        faslunSpan.style.display = "none";
+
+        if (state.view === "dashboard") return;
+
+        if (state.babId && dataKitab.bab[state.babId]) {
+          babSpan.textContent = dataKitab.bab[state.babId].nama;
+          babSpan.style.display = "inline";
+        }
+
+        if (state.view === "faslun") return;
+
+        if (state.faslunId) {
+          let found = null;
+          for (const bab of Object.values(dataKitab.bab)) {
+            const f = bab.faslun.find((item) => item.id === state.faslunId);
+            if (f) {
+              found = f;
+              break;
+            }
+          }
+          if (found) {
+            arrow2.style.display = "inline";
+            faslunSpan.textContent = found.nama;
+            faslunSpan.style.display = "inline";
+          }
+        }
+      }
+
+      // ================================================================
+      //  DELETE FUNGSI
+      // ================================================================
+      function deleteBab(babId) {
+        if (
+          !confirm(
+            `Hapus bab "${dataKitab.bab[babId].nama}" dan semua faslunnya?`,
+          )
+        )
+          return;
+        delete dataKitab.bab[babId];
+        saveData(); // Simpan ke localStorage
+        if (state.babId === babId) goToDashboard();
+        else renderDashboard();
+      }
+
+      function deleteFaslun(babId, faslunId) {
+        const bab = dataKitab.bab[babId];
+        if (!bab) return;
+        const faslun = bab.faslun.find((f) => f.id === faslunId);
+        if (!faslun) return;
+        if (!confirm(`Hapus faslun "${faslun.nama}"?`)) return;
+        bab.faslun = bab.faslun.filter((f) => f.id !== faslunId);
+        saveData(); // Simpan ke localStorage
+        if (state.faslunId === faslunId) goToFaslun(babId);
+        else renderFaslun(babId);
+      }
+
+      // ================================================================
+      //  MODAL - TAMBAH
+      // ================================================================
+      function openModal(title, mode, target, parent, data = null) {
+        const overlay = document.getElementById("modalOverlay");
+        document.getElementById("modalTitle").innerHTML =
+          `<i class="fas ${mode === "add" ? "fa-plus-circle" : "fa-edit"}"></i> ${title}`;
+        document.getElementById("modalMode").value = mode;
+        document.getElementById("modalTarget").value = target;
+        document.getElementById("modalParent").value = parent || "";
+
+        document.getElementById("modalNama").value = data?.nama || "";
+        document.getElementById("modalIsi").value = data?.isi || "";
+        document.getElementById("modalIsi").style.display = "block";
+        document.querySelector('label[for="modalIsi"]').style.display = "block";
+
+        if (target === "bab") {
+          document.getElementById("modalIsi").style.display = "none";
+          document.querySelector('label[for="modalIsi"]').style.display =
+            "none";
+        }
+
+        overlay.classList.add("active");
+      }
+
+      function closeModal() {
+        document.getElementById("modalOverlay").classList.remove("active");
+      }
+
+      function saveModalData(e) {
+        e.preventDefault();
+        const mode = document.getElementById("modalMode").value;
+        const target = document.getElementById("modalTarget").value;
+        const parent = document.getElementById("modalParent").value;
+        const nama = document.getElementById("modalNama").value.trim();
+        const isi = document.getElementById("modalIsi").value.trim();
+
+        if (target === "bab") {
+          const id = "bab-" + Date.now();
+          dataKitab.bab[id] = {
+            id: id,
+            nama: nama,
+            icon: "fa-book",
+            deskripsi: "Bab baru",
+            faslun: [],
+          };
+          saveData(); // Simpan ke localStorage
+          closeModal();
+          renderDashboard();
+          updateBreadcrumb();
+        } else if (target === "faslun") {
+          const bab = dataKitab.bab[parent];
+          if (!bab) return;
+          const id = parent + "-f" + (bab.faslun.length + 1);
+          bab.faslun.push({
+            id: id,
+            nama: nama || `Faslun ${bab.faslun.length + 1}`,
+            isi: isi || "Isi pembahasan belum ditambahkan.",
+          });
+          saveData(); // Simpan ke localStorage
+          closeModal();
+          renderFaslun(parent);
+          updateBreadcrumb();
+        }
+      }
+
+      // ================================================================
+      //  FUNGSI PEMBUKA MODAL
+      // ================================================================
+      function openAddBab() {
+        openModal("Tambah Bab Baru", "add", "bab", "");
+      }
+
+      function openAddFaslun(babId) {
+        openModal("Tambah Faslun Baru", "add", "faslun", babId);
+      }
+
+      // ================================================================
+      //  RESET DATA (untuk debugging jika diperlukan)
+      // ================================================================
+      function resetToDefault() {
+        if (
+          confirm("Reset semua data ke default? Semua perubahan akan hilang!")
+        ) {
+          localStorage.removeItem(STORAGE_KEY);
+          dataKitab = JSON.parse(JSON.stringify(DEFAULT_DATA));
+          goToDashboard();
+          showSaveStatus(true);
+        }
+      }
+
+      // ================================================================
+      //  INISIALISASI
+      // ================================================================
+      window.onload = function () {
+        // Tambahkan tombol reset di console untuk debugging
+        console.log("💡 Untuk reset data, ketik: resetToDefault()");
+        goToDashboard();
+
+        document
+          .getElementById("modalOverlay")
+          .addEventListener("click", function (e) {
+            if (e.target === this) closeModal();
+          });
+
+        // Tampilkan status tersimpan
+        showSaveStatus(true);
+      };
+    </script>
+  </body>
+</html>
